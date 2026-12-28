@@ -73,8 +73,66 @@ def main(
     console.print(f" Scope:   [yellow]Validated (Safe checks only)[/yellow]")
     if aggressive:
         console.print(f" Mode:    [bold red]Aggressive checks requested (Authorization required)[/bold red]")
+    console.print("\n[dim]Starting scan...[/dim]\n")
 
-    console.print("\n[dim]Execution framework ready (Phase 2). Live tool adapters land in Phase 3.[/dim]\n")
+    from webscope.scan.engine import run_scan
+    from webscope.utils.logging import get_webscope_dir
+
+    try:
+        outcome = run_scan(validated_target, chosen_profile, config_mgr, get_webscope_dir() / "scans")
+    except Exception as exc:
+        console.print(f"[bold red]Scan error:[/bold red] {exc}")
+        raise typer.Exit(1)
+
+    _render_summary(outcome["summary"])
+    console.print(f"\n[dim]Scan {outcome['scan_id']} stored under [cyan]{outcome['storage'].scan_dir}[/cyan][/dim]")
+    console.print(f"[dim]Run [cyan]webscope report {outcome['scan_id']}[/cyan] to view it again.[/dim]")
+
+
+def _render_summary(summary):
+    tools = summary.get("tools", {})
+    status_style = {
+        "completed": "[green]OK[/green]",
+        "skipped": "[yellow]SKIPPED[/yellow]",
+        "failed": "[red]FAILED[/red]",
+        "timeout": "[red]TIMEOUT[/red]",
+        "error": "[red]ERROR[/red]",
+        "cancelled": "[yellow]CANCELLED[/yellow]",
+    }
+
+    table = Table(title=f"Scan Summary: {summary['target']} ({summary['profile']})")
+    table.add_column("Tool", style="cyan")
+    table.add_column("Status")
+    table.add_column("Detail")
+    for name, entry in tools.items():
+        detail = entry.get("error") or _tool_detail(name, entry.get("observations"))
+        table.add_row(name, status_style.get(entry["status"], entry["status"]), str(detail))
+    console.print(table)
+
+    if summary.get("open_ports"):
+        ports = ", ".join(f"{p['port']}/{p.get('proto','tcp')}" for p in summary["open_ports"])
+        console.print(f" [bold]Open ports:[/bold] {ports}")
+    if summary.get("subdomains"):
+        console.print(f" [bold]Subdomains found:[/bold] {len(summary['subdomains'])}")
+    if summary.get("technologies"):
+        console.print(f" [bold]Technologies:[/bold] {', '.join(summary['technologies'][:20])}")
+
+
+def _tool_detail(name, observations):
+    if not observations:
+        return "-"
+    last = observations[-1]
+    if name == "nmap":
+        open_n = len(last.get("open_ports", []))
+        return f"{open_n} open port(s)"
+    if name == "subfinder":
+        return f"{last.get('count', 0)} subdomain(s)"
+    if name == "httpx":
+        live = last.get("live", [])
+        return f"{len(live)} live host(s)"
+    if name == "whatweb":
+        return ", ".join(last.get("technologies", [])) or "-"
+    return f"{len(observations)} observation(s)"
 
 @app.command("report")
 def report_cmd(

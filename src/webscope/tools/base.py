@@ -84,6 +84,12 @@ class ToolAdapter(ABC):
                 raise ValueError(f"target '{validated}' is excluded by scope")
         return validated
 
+    # Tools whose purpose is a domain (e.g. subdomain enumeration) can
+    # declare that an IP target is not applicable; run() then skips them
+    # cleanly instead of producing empty output.
+    def applies_to(self, validated_target: str, scope: ScanScope) -> bool:
+        return True
+
     # 6. Execution timeout
     def timeout(self, config: Dict[str, Any]) -> int:
         scan = config.get("scan", {}) or {}
@@ -132,6 +138,27 @@ class ToolAdapter(ABC):
             return skipped
 
         validated = self.validate_target(target, scope)
+        if not self.applies_to(validated, scope):
+            now = _now_iso()
+            na = ToolResult(
+                tool=self.name,
+                target=target,
+                status="skipped",
+                exit_code=None,
+                started_at=now,
+                finished_at=now,
+                duration_seconds=0.0,
+                command=[],
+                stdout_path=None,
+                stderr_path=None,
+                error=f"{self.name} does not apply to this target type",
+                metadata={"availability": check.status, "resolved_path": check.path},
+            )
+            raw_dir = self.output_location(storage_dir)
+            raw_dir.mkdir(parents=True, exist_ok=True)
+            ScanStorage.save_result(self.name, raw_dir, na)
+            return na
+
         command = self.build_command(validated, scope, config)
         raw_dir = self.output_location(storage_dir)
         raw_dir.mkdir(parents=True, exist_ok=True)

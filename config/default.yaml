@@ -31,7 +31,7 @@ tools:
     version_args: ["-DisplayBanner"]
   testssl:
     enabled: true
-    path: "testssl.sh"
+    path: "testssl"
     version_args: ["-v"]
   gobuster:
     enabled: true
@@ -44,7 +44,7 @@ tools:
   whatweb:
     enabled: true
     path: "whatweb"
-    version_args: ["-V"]
+    version_args: ["--version"]
   wafw00f:
     enabled: true
     path: "wafw00f"

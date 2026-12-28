@@ -32,8 +32,20 @@ class DependencyChecker:
         if proc.returncode != 0:
             detail = (proc.stderr.strip() or proc.stdout.strip() or "")[:120]
             return False, f"version probe rejected args (exit {proc.returncode}); {detail}"
-        first_line = (proc.stdout.strip() or proc.stderr.strip()).splitlines()
-        version = first_line[0][:80] if first_line else ""
+        lines = (proc.stdout.strip() or proc.stderr.strip() or "").splitlines()
+        # Prefer a line that actually mentions a version; tools that print
+        # banner art otherwise leak the first art line into the table.
+        version = ""
+        for line in lines:
+            text = line.strip()
+            if not text:
+                continue
+            if "version" in text.lower() or text[0:1].isdigit():
+                version = text[:80]
+                break
+        if not version:
+            nonblank = [l.strip() for l in lines if l.strip()]
+            version = nonblank[0][:80] if nonblank else ""
         return True, version
 
     def check_tool(self, tool_name: str) -> ToolStatus:
