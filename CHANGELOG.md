@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (Phase 2 -- Core execution engine)
+
+### Added
+- Tool adapter base contract (`src/webscope/tools/base.py`): name/version detection, availability checks, profile support, safe argument-array command construction, target and scope validation, execution timeout, output location, output parser hook, error handling, and a `run` pipeline (check -> validate -> build -> execute -> parse -> store).
+- Tool registry (`src/webscope/tools/registry.py`): adapter registration, lookup, profile selection honouring per-tool `enabled` flags, and reporting of missing adapters.
+- Safe subprocess executor (`src/webscope/core/executor.py`): argument-array launch (never shell strings), own process-group/session, timeout with whole-tree kill (graceful child and grandchild cleanup), raw stdout/stderr capture to disk, and full execution metadata (status, exit code, command, timing).
+- Scheduler (`src/webscope/core/scheduler.py`): controlled worker pool with a concurrency limit; one tool failing or timing out never blocks the others; cancellation stops queued tools.
+- Scan storage (`src/webscope/core/storage.py`): `~/.webscope/scans/<id>/` layout with `manifest.json`, per-tool `results/<tool>/{stdout,stderr}.txt` raw output, `result.json` metadata, and `log.txt`.
+- Test adapter (`src/webscope/tools/echo.py`) that exercises the framework with the Python interpreter, plus acceptance and unit tests.
+
+### Notes
+- No live tool adapters yet (nmap, httpx, ...) -- they land in Phase 3.
+- Process-group kill is exercised on this host (Windows uses CTRL_BREAK_EVENT; POSIX uses SIGKILL to the group).
+
 ## 0.1.0 (2026-12-28)
 
 ### Added

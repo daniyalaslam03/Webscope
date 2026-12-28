@@ -74,7 +74,7 @@ def main(
     if aggressive:
         console.print(f" Mode:    [bold red]Aggressive checks requested (Authorization required)[/bold red]")
 
-    console.print("\n[dim]Scan orchestration is initializing (Phase 1 foundation)...[/dim]\n")
+    console.print("\n[dim]Execution framework ready (Phase 2). Live tool adapters land in Phase 3.[/dim]\n")
 
 @app.command("report")
 def report_cmd(
