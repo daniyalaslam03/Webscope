@@ -1,0 +1,43 @@
+profiles:
+  standard:
+    description: "Standard reconnaissance and safe checks"
+    tools:
+      - dnsx
+      - subfinder
+      - httpx
+      - nmap
+      - whatweb
+
+  full:
+    description: "All configured safe checks and expanded enumeration"
+    tools:
+      - dnsx
+      - subfinder
+      - httpx
+      - nmap
+      - whatweb
+      - testssl
+      - sslscan
+      - nikto
+      - nuclei
+
+  passive:
+    description: "Passive reconnaissance only (no active traffic to target)"
+    tools:
+      - subfinder
+      - dnsx
+
+  web:
+    description: "Web-focused assessment"
+    tools:
+      - httpx
+      - whatweb
+      - nikto
+      - nuclei
+
+  network:
+    description: "Network and service assessment"
+    tools:
+      - nmap
+      - sslscan
+      - testssl

@@ -1,0 +1,55 @@
+scan:
+  timeout: 300
+  max_concurrency: 5
+  user_agent: "WebScope/0.1.0 (Security Assessment)"
+  follow_redirects: false
+
+tools:
+  nmap:
+    enabled: true
+    path: "nmap"
+    version_args: ["--version"]
+  httpx:
+    enabled: true
+    path: "httpx"
+    version_args: ["-version"]
+  subfinder:
+    enabled: true
+    path: "subfinder"
+    version_args: ["-version"]
+  dnsx:
+    enabled: true
+    path: "dnsx"
+    version_args: ["-version"]
+  nuclei:
+    enabled: true
+    path: "nuclei"
+    version_args: ["-version"]
+  nikto:
+    enabled: true
+    path: "nikto"
+    version_args: ["-DisplayBanner"]
+  testssl:
+    enabled: true
+    path: "testssl.sh"
+    version_args: ["-v"]
+  gobuster:
+    enabled: true
+    path: "gobuster"
+    version_args: ["--version"]
+  feroxbuster:
+    enabled: true
+    path: "feroxbuster"
+    version_args: ["--version"]
+  whatweb:
+    enabled: true
+    path: "whatweb"
+    version_args: ["-V"]
+  wafw00f:
+    enabled: true
+    path: "wafw00f"
+    version_args: ["--version"]
+  sslscan:
+    enabled: true
+    path: "sslscan"
+    version_args: ["--version"]
