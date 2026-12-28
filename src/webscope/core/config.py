@@ -1,6 +1,6 @@
 import yaml
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 class ConfigManager:
     def __init__(self, config_path: Optional[str] = None):

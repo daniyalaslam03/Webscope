@@ -9,7 +9,7 @@ profiles:
       - whatweb
 
   full:
-    description: "All configured safe checks and expanded enumeration"
+    description: "All configured safe checks (no active content brute-force)"
     tools:
       - dnsx
       - subfinder
@@ -18,9 +18,22 @@ profiles:
       - whatweb
       - testssl
       - sslscan
-      - nikto
       - nuclei
       - wafw00f
+
+  aggressive:
+    description: "Full safe checks plus explicitly authorized active checks"
+    tools:
+      - dnsx
+      - subfinder
+      - httpx
+      - nmap
+      - whatweb
+      - testssl
+      - sslscan
+      - nuclei
+      - wafw00f
+      - nikto
       - gobuster
 
   passive:

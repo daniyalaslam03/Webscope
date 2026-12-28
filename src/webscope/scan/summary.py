@@ -3,7 +3,7 @@
 Only reports what the tools actually produced; nothing is fabricated.
 """
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from webscope.tools.base import ToolResult
 

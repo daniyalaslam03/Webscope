@@ -72,7 +72,12 @@ def main(
     console.print(f" Profile: [green]{chosen_profile}[/green]")
     console.print(f" Scope:   [yellow]Validated (Safe checks only)[/yellow]")
     if aggressive:
-        console.print(f" Mode:    [bold red]Aggressive checks requested (Authorization required)[/bold red]")
+        console.print("[bold red]WARNING: Aggressive mode requested.[/bold red] This runs intrusive checks and active enumeration.")
+        confirmed = typer.confirm("Do you have explicit authorization to perform aggressive checks against this target?")
+        if not confirmed:
+            console.print("[yellow]Scan aborted by user.[/yellow]")
+            raise typer.Exit(0)
+        chosen_profile = "aggressive" if "aggressive" in config_mgr.profiles.get("profiles", {}) else chosen_profile
     console.print("\n[dim]Starting scan...[/dim]\n")
 
     from webscope.scan.engine import run_scan
@@ -143,14 +148,58 @@ def report_cmd(
 ):
     """Retrieve or display scan reports."""
     ws_dir = get_webscope_dir()
-    console.print(f"Reports storage directory: [cyan]{ws_dir / 'scans'}[/cyan]")
+    scans_dir = ws_dir / "scans"
+    if not scans_dir.exists():
+        console.print("[yellow]No scans found.[/yellow]")
+        raise typer.Exit(0)
+
+    dirs = [d for d in scans_dir.iterdir() if d.is_dir()]
+    if not dirs:
+        console.print("[yellow]No scans found.[/yellow]")
+        raise typer.Exit(0)
+
+    dirs.sort(key=lambda x: x.stat().st_mtime, reverse=True)
+    target_dir = dirs[0] if action == "latest" else (scans_dir / action)
+    if not target_dir.exists():
+        console.print(f"[bold red]Error:[/bold red] Scan '{action}' not found.")
+        raise typer.Exit(1)
+
+    reports_dir = target_dir / "reports"
+    html_report = reports_dir / "report.html"
+    json_report = reports_dir / "report.json"
+    md_report = reports_dir / "report.md"
+
+    console.print(f"\n [bold blue]WebScope Report[/bold blue] (Scan: [cyan]{target_dir.name}[/cyan])\n")
+    if html_report.exists():
+        console.print(f" HTML:     [cyan]{html_report}[/cyan]")
+    if json_report.exists():
+        console.print(f" JSON:     [cyan]{json_report}[/cyan]")
+    if md_report.exists():
+        console.print(f" Markdown: [cyan]{md_report}[/cyan]")
+    if not html_report.exists() and not json_report.exists() and not md_report.exists():
+        console.print("[yellow]No report files generated in this scan directory.[/yellow]")
 
 @app.command("history")
 def history_cmd():
     """List previous scans."""
     ws_dir = get_webscope_dir()
-    console.print(f"Scan history directory: [cyan]{ws_dir / 'scans'}[/cyan]")
-    console.print("[dim]No previous scans recorded yet.[/dim]")
+    scans_dir = ws_dir / "scans"
+    if not scans_dir.exists():
+        console.print("[dim]No previous scans recorded yet.[/dim]")
+        return
+
+    dirs = [d for d in scans_dir.iterdir() if d.is_dir()]
+    if not dirs:
+        console.print("[dim]No previous scans recorded yet.[/dim]")
+        return
+
+    dirs.sort(key=lambda x: x.stat().st_mtime, reverse=True)
+    table = Table(title="WebScope Scan History")
+    table.add_column("Scan ID", style="cyan")
+    table.add_column("Path", style="green")
+    for d in dirs:
+        table.add_row(d.name, str(d))
+    console.print(table)
 
 @app.command("resume")
 def resume_cmd(
