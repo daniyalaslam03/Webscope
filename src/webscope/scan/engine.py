@@ -16,6 +16,7 @@ from webscope.core.executor import SubprocessExecutor
 from webscope.core.scheduler import Scheduler
 from webscope.core.scope import ScanScope
 from webscope.core.storage import ScanStorage
+from webscope.scan.summary import build_summary
 from webscope.tools.base import ToolResult
 from webscope.tools.registry import ToolRegistry
 
@@ -95,8 +96,34 @@ def run_scan(
         adapters, target, scope, config, executor, storage.results_dir
     )
 
-    from webscope.scan.summary import build_summary
+    # Normalize findings
+    from webscope.findings.classifier import FindingClassifier
+    from webscope.findings.deduplicator import FindingDeduplicator
 
-    summary = build_summary(target, profile_name, results, missing)
-    storage.append_log("scan finished: " + summary["overall"])
-    return {"scan_id": storage.id, "storage": storage, "summary": summary, "results": results}
+    classifier = FindingClassifier()
+    deduplicator = FindingDeduplicator()
+    all_findings = []
+    for tool_name, res in results.items():
+        if res.status == "completed":
+            for obs in res.metadata.get("observations", []):
+                finding = classifier.classify(tool_name, obs, target)
+                if finding:
+                    all_findings.append(finding)
+
+    normalized_findings = deduplicator.deduplicate(all_findings)
+
+    summary = build_summary(
+        target=target,
+        profile_name=profile_name,
+        results=results,
+        missing_adapters=missing,
+        normalized_findings=normalized_findings,
+    )
+
+    # Generate reports
+    from webscope.scan.report import ReportGenerator
+
+    gen = ReportGenerator(storage.scan_dir / "reports")
+    gen.generate(summary)
+
+    return {"scan_id": storage.id, "storage": storage, "summary": summary, "results": results, "findings": [f.model_dump() for f in normalized_findings]}

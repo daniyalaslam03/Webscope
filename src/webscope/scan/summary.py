@@ -13,6 +13,7 @@ def build_summary(
     profile_name: str,
     results: Dict[str, ToolResult],
     missing_adapters: List[str],
+    normalized_findings: Optional[List[Any]] = None,
 ) -> Dict[str, Any]:
     per_tool: Dict[str, Dict[str, Any]] = {}
     for name, res in results.items():
@@ -76,6 +77,7 @@ def build_summary(
         "wafs": sorted(set(wafs)),
         "tls_grades": tls_grades,
         "tls_weak_protocols": tls_weak,
+        "normalized_findings": [f.model_dump() if hasattr(f, "model_dump") else f for f in (normalized_findings or [])],
         "tools_missing_adapter": missing_adapters,
     }
     summary["overall"] = _overall(results, missing_adapters)
