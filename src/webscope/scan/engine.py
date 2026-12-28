@@ -28,9 +28,18 @@ def build_registry() -> ToolRegistry:
     from webscope.tools.subfinder import SubfinderAdapter
     from webscope.tools.dnsx import DnsxAdapter
     from webscope.tools.whatweb import WhatwebAdapter
+    from webscope.tools.nuclei import NucleiAdapter
+    from webscope.tools.sslscan import SslscanAdapter
+    from webscope.tools.testssl import TestsslAdapter
+    from webscope.tools.nikto import NiktoAdapter
+    from webscope.tools.wafw00f import Wafw00fAdapter
+    from webscope.tools.gobuster import GobusterAdapter
 
     reg = ToolRegistry()
-    for adapter in (NmapAdapter(), HttpxAdapter(), SubfinderAdapter(), DnsxAdapter(), WhatwebAdapter()):
+    for adapter in (
+        NmapAdapter(), HttpxAdapter(), SubfinderAdapter(), DnsxAdapter(), WhatwebAdapter(),
+        NucleiAdapter(), SslscanAdapter(), TestsslAdapter(), NiktoAdapter(), Wafw00fAdapter(), GobusterAdapter(),
+    ):
         reg.register(adapter)
     return reg
 

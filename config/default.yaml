@@ -25,6 +25,8 @@ tools:
     enabled: true
     path: "nuclei"
     version_args: ["-version"]
+    tags: [tech, exposures, misconfiguration, tech-detect]
+    severities: [info, low, medium]
   nikto:
     enabled: true
     path: "nikto"
@@ -37,8 +39,9 @@ tools:
     enabled: true
     path: "gobuster"
     version_args: ["--version"]
+    wordlist: "/usr/share/wordlists/dirb/common.txt"
   feroxbuster:
-    enabled: true
+    enabled: false
     path: "feroxbuster"
     version_args: ["--version"]
   whatweb:

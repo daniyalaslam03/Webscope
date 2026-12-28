@@ -20,6 +20,8 @@ profiles:
       - sslscan
       - nikto
       - nuclei
+      - wafw00f
+      - gobuster
 
   passive:
     description: "Passive reconnaissance only (no active traffic to target)"
@@ -34,6 +36,8 @@ profiles:
       - whatweb
       - nikto
       - nuclei
+      - wafw00f
+      - gobuster
 
   network:
     description: "Network and service assessment"

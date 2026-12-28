@@ -34,6 +34,11 @@ def build_summary(
     subdomains: List[str] = []
     live_probes: List[Dict[str, Any]] = []
     technologies: List[str] = []
+    nuclei_findings: List[Dict[str, Any]] = []
+    nikto_findings: List[Dict[str, Any]] = []
+    wafs: List[str] = []
+    tls_grades: List[Dict[str, Any]] = []
+    tls_weak: List[str] = []
     for res in results.values():
         for obs in res.metadata.get("observations", []) or []:
             if res.tool == "nmap":
@@ -45,6 +50,17 @@ def build_summary(
                 live_probes.extend(obs.get("live", []))
             elif res.tool == "whatweb":
                 technologies.extend(obs.get("technologies", []) or [])
+            elif res.tool == "nuclei":
+                nuclei_findings.extend(obs.get("findings", []))
+            elif res.tool == "nikto":
+                nikto_findings.extend(obs.get("findings", []))
+            elif res.tool == "wafw00f":
+                wafs.extend(obs.get("detected_wafs", []))
+            elif res.tool == "testssl":
+                tls_grades.append({"grade": obs.get("grade"), "weak": obs.get("weak_ciphers", []),
+                                   "unsupported_format": obs.get("unsupported_format", False)})
+            elif res.tool == "sslscan":
+                tls_weak.extend(obs.get("weak_enabled", []))
 
     summary: Dict[str, Any] = {
         "target": target,
@@ -55,6 +71,11 @@ def build_summary(
         "subdomains": sorted(set(subdomains)),
         "live_http": live_probes,
         "technologies": sorted(set(technologies)),
+        "nuclei_findings": [f for f in nuclei_findings if not f.get("unsupported_format")],
+        "nikto_findings": nikto_findings,
+        "wafs": sorted(set(wafs)),
+        "tls_grades": tls_grades,
+        "tls_weak_protocols": tls_weak,
         "tools_missing_adapter": missing_adapters,
     }
     summary["overall"] = _overall(results, missing_adapters)

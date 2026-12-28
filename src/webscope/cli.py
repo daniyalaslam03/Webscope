@@ -131,7 +131,10 @@ def _tool_detail(name, observations):
         live = last.get("live", [])
         return f"{len(live)} live host(s)"
     if name == "whatweb":
-        return ", ".join(last.get("technologies", [])) or "-"
+        tech = last.get("technologies", [])
+        if not tech:
+            tech = last.get("details", [])
+        return ", ".join(tech[:5]) or "-"
     return f"{len(observations)} observation(s)"
 
 @app.command("report")
